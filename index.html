@@ -562,9 +562,9 @@ function renderBI(){
   html+=kpi('Veículos Vendidos',totQtd.toFixed(0),(isP?'Ritmo: '+(totQtd*af).toFixed(0)+'/ano':(isAno?'Acumulado anual':'Total · '+vgNome(vgPer))),'#e8eef6',delta('qtd'),dLab);
   html+='</div>';
   html+='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px">';
-  html+=kpi('Ticket Médio',fmtK(ticket),'Bench 2026: ~R$85k',ticket>=75000?'#199e70':'#c98500');
-  html+=kpi('LB / Veículo',fmtK(lbVei),'Bench: R$5k–12k',lbVei>=5000&&lbVei<=12000?'#199e70':lbVei>0?'#c98500':'#e66767');
-  html+=kpi('Pessoal / Receita',pPess.toFixed(1)+'%','Benchmark: 3–5%',pPess>=3&&pPess<=5?'#199e70':pPess>5?'#e66767':'#c98500');
+  html+=kpi('Ticket Médio',fmtK(ticket),'Ref. PVU 2025-26: R$83–90k',ticket>=75000?'#199e70':'#c98500');
+  html+=kpi('LB / Veículo',fmtK(lbVei),'Ref. estimativa interna: R$5k–12k',lbVei>=5000&&lbVei<=12000?'#199e70':lbVei>0?'#c98500':'#e66767');
+  html+=kpi('Pessoal / Receita',pPess.toFixed(1)+'%','Ref. estimativa interna: 3–5%',pPess>=3&&pPess<=5?'#199e70':pPess>5?'#e66767':'#c98500');
   html+=kpi('Retorno Financ.',fmtK(totRet),pct(totRet,totRec)+' da receita','#a78bfa');
   html+='</div>';
   html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">';
@@ -859,11 +859,11 @@ function renderBI(){
 
   // Benchmarking gauges
   var bmarks=[
-    {l:'Margem Bruta',v:pLB,lo:9,hi:11,u:'%'},
+    {l:'Margem Bruta (PVU)',v:pLB,lo:10,hi:12,u:'%'},
     {l:'Margem Líquida',v:pRes,lo:1.5,hi:3.5,u:'%'},
     {l:'Pessoal/Rec.',v:pPess,lo:3,hi:5,u:'%'},
     {l:'Admin/Rec.',v:pAdm,lo:2,hi:4,u:'%'},
-    {l:'Marketing/Rec.',v:pProp,lo:0.8,hi:1.5,u:'%'},
+    {l:'Marketing/Rec. (NADA ~0,8%)',v:pProp,lo:0.6,hi:1.0,u:'%'},
     {l:'LB/Veículo',v:lbVei/1000,lo:5,hi:12,u:'k'},
   ];
   var gbody='<table style="width:100%;border-collapse:collapse">';
@@ -880,7 +880,7 @@ function renderBI(){
       +'</tr>';
   });
   gbody+='</table>';
-  html+=section('Benchmarking vs Mercado','Concessionárias seminovos Brasil · FENABRAVE/ABRAVE',gbody);
+  html+=section('Benchmarking vs Mercado','Margem bruta: Estudo PVU Megadealer/Auto Avaliar (concessionárias BR, 2024-26) · Marketing: NADA Data 2025 (EUA, 0,77% das vendas) · demais faixas: estimativa interna, sem fonte de mercado',gbody);
   document.getElementById('pg-estrutura').innerHTML=html;html='';
 
   var mc_r=d.rec.map(function(r,i){return r>0&&d.lb[i]?d.lb[i]/r:0;});
@@ -971,15 +971,15 @@ function renderBI(){
 
   // ── Insights
   var insights=[];
-  if(pLB>=9&&pLB<=11)insights.push({t:'ok',s:'Margem bruta '+pLB.toFixed(1)+'% dentro do benchmark de mercado (9–11%)'});
-  else if(pLB<9)insights.push({t:'warn',s:'Margem bruta '+pLB.toFixed(1)+'% abaixo do benchmark mínimo (9%) — revisar precificação ou custo de aquisição'});
-  else insights.push({t:'warn',s:'Margem bruta '+pLB.toFixed(1)+'% acima do benchmark (>11%) — posição competitiva favorável'});
+  if(pLB>=10&&pLB<=12)insights.push({t:'ok',s:'Margem bruta '+pLB.toFixed(1)+'% dentro da faixa de mercado (10–12%, PVU)'});
+  else if(pLB<10)insights.push({t:'warn',s:'Margem bruta '+pLB.toFixed(1)+'% abaixo da média de mercado (10%, PVU) — revisar precificação ou custo de aquisição'});
+  else insights.push({t:'warn',s:'Margem bruta '+pLB.toFixed(1)+'% acima da média de mercado (>12%, PVU) — posição competitiva favorável'});
   if(pRes>=1.5)insights.push({t:'ok',s:'Margem líquida '+pRes.toFixed(1)+'% dentro da faixa saudável — empresa lucrativa'});
   else if(pRes<0)insights.push({t:'alert',s:'Resultado negativo ('+pRes.toFixed(1)+'%) — necessário cortar despesas ou aumentar volume/margem'});
   else insights.push({t:'warn',s:'Margem líquida '+pRes.toFixed(1)+'% abaixo do benchmark (1.5%) — margem operacional fraca'});
   if(pAdm>5)insights.push({t:'warn',s:'Despesas administrativas ('+pAdm.toFixed(1)+'%) acima do benchmark (2–4%) — maior oportunidade de redução de custos'});
   if(pProp<0.8)insights.push({t:'warn',s:'Marketing ('+pProp.toFixed(2)+'%) abaixo do recomendado (0.8–1.5%) — considerar ampliar investimento em mídia'});
-  if(ticket>85000)insights.push({t:'ok',s:'Ticket médio R$'+Math.round(ticket/1000)+'k superior à média do mercado — mix de veículos de maior valor'});
+  if(ticket>90000)insights.push({t:'ok',s:'Ticket médio R$'+Math.round(ticket/1000)+'k superior à média do mercado — mix de veículos de maior valor'});
   if(lbVei>=5000&&lbVei<=12000)insights.push({t:'ok',s:'LB por veículo R$'+Math.round(lbVei/1000)+'k dentro do benchmark (R$5k–12k)'});
   else if(lbVei<5000&&lbVei>0)insights.push({t:'warn',s:'LB por veículo R$'+Math.round(lbVei/1000)+'k abaixo do benchmark (R$5k–12k) — margem por unidade pressionada'});
   // YoY trend
@@ -1558,7 +1558,7 @@ window.renderBench=function(){
   function sf(f){return months.reduce(function(s,m){return s+(rawData[m][f]||0);},0);}
 
   var kpiGrid='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">';
-  kpiGrid+=kpi('Margem Bruta % Fat.Liq.',pct(ytd.mb_pct),'Benchmark: 9-12%',ytd.mb_pct>=9?'#199e70':'#e66767');
+  kpiGrid+=kpi('Margem Bruta % Fat.Liq.',pct(ytd.mb_pct),'Ref. PVU: 10-12%',ytd.mb_pct>=10?'#199e70':'#e66767');
   kpiGrid+=kpi('EBITDA %',pct(ytd.ebitda_pct),'Benchmark: 4-7%',ytd.ebitda_pct>=4?'#199e70':'#e66767');
   kpiGrid+=kpi('Resultado Liquido',r0(ytd.resultado),'Anualiz.: '+rk(ytd.resultado/months.length*12),'#3987e5');
   kpiGrid+=kpi('F&I / Veiculo',rk(ytd.fi_per_vei),'Benchmark: R$1,5k-3k',ytd.fi_per_vei>=1500?'#199e70':'#e66767');
@@ -1668,8 +1668,8 @@ window.renderBench=function(){
 
   var html='';
   html+=section('KPIs Executivos','Indicadores-chave YTD vs benchmarks do setor de seminovos',kpiGrid);
-  html+=section('Benchmarking vs Setor','Faixa verde = benchmark redes estruturadas (FENABRAVE/ABRADIF, grupos 2-6 lojas)',bBody);
-  html+=section('Margem Bruta % por Mes','Sobre Faturamento Liquido — faixa benchmark 9-12%',mbChart);
+  html+=section('Benchmarking vs Setor','Faixa verde = estimativa interna (sem fonte de mercado verificada), exceto margem bruta (PVU Megadealer/Auto Avaliar)',bBody);
+  html+=section('Margem Bruta % por Mes','Sobre Faturamento Liquido — ref. mercado 10-12% (PVU Megadealer/Auto Avaliar)',mbChart);
   html+=section('Volume por Canal — Showroom vs Atacado','Veiculos vendidos por mes e canal',volChart);
   html+=section('Volume por Tipo — Proprios vs Consignados','Benchmark consignados saudavel: 30-45%',mixChart);
   html+=section('Ticket Medio Showroom por Mes','R$ por veiculo — variacao indica instabilidade no mix de estoque',tkChart);
